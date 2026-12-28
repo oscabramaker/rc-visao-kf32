@@ -22,7 +22,7 @@ New-Item -ItemType Directory tools -Force | Out-Null
 Get-VerifiedTool tools/apk.jar 'https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar' '56D59C524FC764263BA8D345754D8DAF55B1887818B15CD3B594F555D249E2DB'
 Get-VerifiedTool tools/sign.jar 'https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar' 'E1299FD6FCF4DA527DD53735B56127E8EA922A321128123B9C32D619BBA1D835'
 $build="build-"+[guid]::NewGuid().ToString('N').Substring(0,8)
-Invoke-Jar tools/apk.jar d $Apk -o "$build/app"
+Invoke-Jar tools/apk.jar d -s $Apk -o "$build/app"
 $p="$build/app/AndroidManifest.xml"
 (Get-Content $p -Raw -Encoding UTF8).Replace('com.guanxu.technology.video_car','com.guanxu.technology.video_car.advanced').Replace('@string/app_name','RC Vis&#227;o') | Set-Content $p -Encoding UTF8
 $p="$build/app/res/layout/activity_control.xml"
@@ -42,3 +42,4 @@ $pw=[System.Net.NetworkCredential]::new('',((Get-Content local.key -Raw).Trim() 
 Invoke-Jar tools/sign.jar -a "$build/RC-Visao.apk" --ks local.p12 --ksAlias rc --ksPass $pw --ksKeyPass $pw --out "$build/signed"
 Copy-Item "$build/signed/RC-Visao-aligned-signed.apk" "$build/RC-Visao-KF32.apk"
 Write-Host "Pronto: $PSScriptRoot/$build/RC-Visao-KF32.apk"
+
