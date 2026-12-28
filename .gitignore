@@ -1,0 +1,7 @@
+*
+!.gitignore
+!README.md
+!Lens.java
+!classes4.dex
+!gerar.ps1
+!Gerar-APK.cmd
