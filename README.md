@@ -1,44 +1,55 @@
-# RC Visão • KF32
+# RC Visão para Android
 
-**A câmera do carrinho fica espremida ou com zoom demais?** O RC Visão adiciona um botão **Lente** à tela de direção do Video+ Car para ajustar o vídeo ao vivo sem mexer nos controles.
+**Veja o quadro inteiro da câmera do KF32 e ajuste a imagem enquanto pilota.** O RC Visão usa o transporte e os comandos do Video+ Car 1.1.6 e acrescenta uma interface em português, análise de imagem local e diagnóstico.
 
-[**Baixar o APK para Android**](https://github.com/oscabramaker/rc-visao-kf32/releases/download/v1.0.0/RC-Visao-KF32.apk) · [Versões](https://github.com/oscabramaker/rc-visao-kf32/releases) · [Relatar um problema](https://github.com/oscabramaker/rc-visao-kf32/issues)
+[**Baixar 3.0 Beta 1**](https://github.com/oscabramaker/rc-visao-kf32/releases/download/v3.0.0-beta.1/RC-Visao-3.0-beta1.apk) · [Versão estável 1.0](https://github.com/oscabramaker/rc-visao-kf32/releases/tag/v1.0.0) · [Relatar problema](https://github.com/oscabramaker/rc-visao-kf32/issues)
 
-Versão independente baseada no Video+ Car 1.1.6. Correção confirmada por um usuário do KF32. Outros modelos e versões do aplicativo ainda precisam de testes. Não há versão para iPhone.
+A 3.0 é uma prévia. A assinatura, o pacote, o cálculo do enquadramento e a inferência em uma foto foram verificados. A captura ao vivo, o desempenho da IA e os controles ainda precisam de validação no carrinho.
 
-## Primeira volta
+## Como começar
 
-1. Instale o APK no Android. Ele pode ficar ao lado do Video+ Car original.
-2. Ligue o carrinho e conecte o celular ao Wi-Fi dele. No modelo testado, o nome começa com `rccar_`. Mantenha a conexão mesmo se o celular indicar que a rede está sem internet.
-3. Feche o aplicativo original, abra **RC Visão** e entre na tela de direção.
-4. Com o carrinho parado, toque em **Lente** no centro inferior. Comece em **Auto**, com zoom e largura em **100%**.
+1. Instale o APK no Android. A beta atualiza o RC Visão assinado pelo projeto. O Video+ Car original permanece separado. Para reinstalar a 1.0 depois da beta, pode ser necessário desinstalar a beta e perder os ajustes locais.
+2. Ligue o KF32, conecte o celular ao Wi-Fi do carrinho e mantenha a conexão mesmo sem internet. Feche outros aplicativos que usem a câmera.
+3. Toque em **Abrir câmera**. Com o carrinho parado, segure **Painel** para voltar ao quadro inteiro em 1×.
+4. Use **Pilotar** para alternar os controles da tela. **Mais** recupera a barra original. Volte em **Painel → Vídeo → Barra compacta**.
 
-## Como acertar a imagem
+## Ajustar a lente
 
-Aponte a câmera de frente para um objeto circular, como um relógio de parede. Use o centro da imagem para avaliar o formato.
+O KF32 usado como referência transmitiu MJPEG em 640 × 480 com proporção 4:3. Em uma tela de 2608 × 1220, o quadro completo ocupa aproximadamente 1627 × 1220 pixels. As faixas laterais são esperadas.
 
-| O que você vê | O que ajustar |
+| Objetivo | Ajuste em Painel → Lente |
 | --- | --- |
-| Círculo estreito e alto | Experimente **16:9** ou aumente a largura aos poucos. |
-| Círculo largo e baixo | Experimente **4:3** ou diminua a largura. |
-| Bordas cortadas | Volte a **Auto** e deixe o zoom em **100%**. |
-| Faixas pretas | Elas preservam o enquadramento quando a tela e a câmera têm formatos diferentes. **Tela** ocupa o espaço disponível e pode distorcer a imagem. |
+| Ver todas as bordas | **Quadro completo** restaura o formato recebido, os dois eixos, a curvatura e o zoom. |
+| Ocupar a largura da tela | **Pano** redistribui a imagem com mais expansão nas laterais. Pode distorcer objetos nas bordas. |
+| Corrigir um círculo achatado | Ajuste largura e altura separadamente. Use como referência um objeto redondo visto de frente. |
+| Corrigir linhas curvas | Use uma porta como referência e mova **Curvatura** gradualmente a partir de 100%. |
 
-O zoom vai de 60% a 200% e a largura de 50% a 180%. O app salva os ajustes. Para voltar ao padrão, segure **Lente** ou toque em **Restaurar**.
+Zoom e eixos acima de 100% podem recortar a imagem. O app não amplia o campo óptico, não muda a abertura física e não cria resolução adicional no sensor. Os ajustes são voltados à prévia. Confira o resultado das gravações no próprio celular.
 
-A correção atua na visualização ao vivo. Fotos e gravações seguem o processamento original. Reduzir o zoom não recupera áreas que a câmera deixou fora da transmissão.
+## Assistência visual
 
-## Para desenvolvedores
+Em **IA**, ative **Pessoas e objetos** e feche o painel. Comece com boa luz e um objeto grande, como uma cadeira. As caixas indicam a classe e a confiança. O número em milissegundos representa a análise local, não a latência da transmissão.
 
-[**Lens.java**](Lens.java) contém a interface e a lógica de enquadramento. O componente lê as dimensões do vídeo, calcula o maior retângulo que cabe na tela e aplica a largura e o zoom escolhidos. O gerador usa a versão compilada em `classes4.dex`.
+- **Detalhe no centro** examina uma região menor a cada três análises. O modo rápido dispensa essa etapa.
+- **Confiança mínima** começa em 50%. Aumente para reduzir marcações falsas. Diminua se objetos estiverem sendo ignorados.
+- **Alerta no centro** destaca objetos na zona central e alterações de contraste no piso. Não mede distância.
+- **Seguir linha** indica uma direção estimada para faixas claras ou escuras. As guias de estacionamento são referências fixas.
 
-Para gerar uma cópia com sua própria assinatura no Windows, baixe o código do repositório, extraia o ZIP e use Java 17 com `java` e `keytool` no PATH. Abra **Gerar-APK.cmd** e selecione sua cópia do Video+ Car 1.1.6. O script baixa Apktool e Uber APK Signer, confere os hashes e grava o APK em uma nova pasta `build-*`. A chave local e sua senha protegida pelo Windows ficam em `local.p12` e `local.key`. Mantenha esses arquivos privados. Uma compilação com outra assinatura não atualiza diretamente a versão publicada.
+A IA usa SSD MobileNet V1 localmente. A análise não envia imagens para um servidor. Ela pode errar, especialmente com pouca luz, objetos pequenos ou movimento. A direção e a frenagem permanecem manuais.
+
+## Pilotagem e diagnóstico
+
+O gamepad é experimental. Ative os joysticks na tela, desligue o sensor de movimento e habilite o gamepad em **Painel → Pilotar**. Centralize o analógico esquerdo antes de segurar L1. Solte L1 para enviar o comando neutro. Teste primeiro com as rodas suspensas.
+
+Para investigar travamentos, use **Painel → Vídeo → Diagnóstico**. Espere 15 segundos e toque em **Copiar relatório**. Sem vídeo, use **Diagnóstico Wi-Fi** na entrada. O relatório oculta o nome completo da rede e pode incluir o gateway local. Revise o texto antes de publicar. Compare uma execução com IA ligada e outra desligada.
+
+## Desenvolvimento
+
+No Windows, com Java 17 e keytool no PATH, abra **Gerar-APK.cmd** e selecione sua cópia do Video+ Car 1.1.6. O gerador verifica os hashes, baixa as dependências, compila os fontes de [src](src), executa os testes e assina sua cópia. A assinatura local é diferente da distribuição. Guarde local.p12 e local.key em privado.
 
 | Arquivo | SHA-256 |
 | --- | --- |
-| APK original aceito pelo gerador | `1590b14e1cfefe99bda9fb902a13a8c1c0bde7d53d9bbab9033e3f477d965106` |
-| RC Visão v1.0.0 publicado | `2efe73b6069fad6155efae63a4321f734d0ec51f34e404574cc7e088a1c04318` |
+| APK original aceito | `1590b14e1cfefe99bda9fb902a13a8c1c0bde7d53d9bbab9033e3f477d965106` |
+| RC Visão 3.0 Beta 1 | `67c90af836b53d1dbe32f65811822daeb6418859fdb1121c878e997d097f15cb` |
 
-Projeto comunitário sem vínculo com o fabricante. O APK inclui componentes do aplicativo original. Os direitos desses componentes pertencem aos respectivos titulares.
-
-Ao relatar um problema, informe o modelo do carrinho, o celular, a versão do Android e os ajustes usados. Evite publicar senhas, o nome completo da rede ou imagens com dados pessoais.
+Projeto independente sem vínculo com o fabricante. O APK usa componentes do Video+ Car, TensorFlow Lite 2.14 e o modelo SSD MobileNet V1 com metadados do TensorFlow. Os direitos dos componentes pertencem aos respectivos titulares. O código do projeto cobre as alterações, não o aplicativo original completo.
